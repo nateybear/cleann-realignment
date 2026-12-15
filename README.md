@@ -74,7 +74,7 @@ annealing:
 
 **Some controls you may care about**:
 - `--weight-XXX`: This controls the contribution of each of these categories to the overall objective function. The categories are school similarity using the "attributes" weight, geographic distance, preserving rivalries, and preserving the pre-existing conferences (by using the "continuity" weight)
-- `--school-weight-XXX`: This controls how school similarity is calculated. This is pulled straight from [cfbrealignment.net](cfbrealignment.net), where we use combinations of budget, past success, national media brand, etc., to make a similarity metric between schools
+- `--school-weight-XXX`: This controls how school similarity is calculated. This is pulled straight from [cfbconferencerealignment.com](https://cfbconferencerealignment.com), where we use combinations of budget, past success, national media brand, etc., to make a similarity metric between schools
 - NOTE: for the previous two, you can use any positive number. The easiest thing to do is to rank each of these weights out of 10 as how important it is to you
 - `rounds`: Controls the number of annealing rounds that are done overall. You need patience for this, so don't set the annealing rounds too low, but the default will take a while (a few hours)
 - `--num-conferences`, `--max-size`, `--min-size`: Control the number of conferences, and the min/max conference size
