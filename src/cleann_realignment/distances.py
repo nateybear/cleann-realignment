@@ -160,10 +160,10 @@ def distance_continuity(distance_data: DistanceData, team_a: str, team_b: str):
 Category = namedtuple("Category", ["distance_function", "weight"])
 
 DISTANCE_WEIGHTS = {
-    "attributes": Category(distance_attributes, 0.25),
-    "geographic": Category(distance_geographic, 0.4),
-    "rivalry": Category(distance_rivalry, 0.25),
-    "continuity": Category(distance_continuity, 0.1),
+    "attributes": Category(distance_attributes, 4),
+    "geographic": Category(distance_geographic, 8),
+    "rivalry": Category(distance_rivalry, 4),
+    "continuity": Category(distance_continuity, 2),
 }
 
 
@@ -187,4 +187,4 @@ def distance_matrix(
             for key, category in DISTANCE_WEIGHTS.items()
         )
         out.loc[team_a, team_b] = out.loc[team_b, team_a] = dist
-    return quantile_normalize(out)
+    return minmax_normalize(out)

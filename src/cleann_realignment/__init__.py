@@ -35,9 +35,9 @@ io.add_argument(
 )
 
 conf = parser.add_argument_group("conference constraints")
-conf.add_argument("-k", "--num-conferences", type=int, default=10)
-conf.add_argument("--min-size", type=int, default=8, help="min teams per conference")
-conf.add_argument("--max-size", type=int, default=16, help="max teams per conference")
+conf.add_argument("-k", "--num-conferences", type=int, default=13)
+conf.add_argument("--min-size", type=int, default=9, help="min teams per conference")
+conf.add_argument("--max-size", type=int, default=12, help="max teams per conference")
 
 dist = parser.add_argument_group(
     "distance weights",
@@ -121,4 +121,4 @@ def build_distance_matrix(args: argparse.Namespace | None = None, teams=None):
     return distance_matrix(data, weights).to_numpy()
 
 
-__all__ = ["realign", "build_distance_matrix", "load_teams", "parser"]
+__all__ = ["build_distance_matrix", "load_teams", "parser", "realign"]

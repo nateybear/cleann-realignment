@@ -1,10 +1,11 @@
+import contextlib
 import functools
+import warnings
 from collections import namedtuple
 
 import jax
 import numpy as np
 from jax import numpy as jnp
-from scipy.stats import nbinom
 from sklearn import cluster
 
 from .distances import *
@@ -12,16 +13,23 @@ from .distances import *
 rng = np.random.default_rng(42)
 
 
+@contextlib.contextmanager
+def suppress_warnings():
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        yield
+
+
 @functools.partial(jax.jit, static_argnames=("n_labels", "max_size"))
 def conference_objective(D, labels, n_labels, max_size):
-    """Mean square pairwise distance within conferences."""
+    """Mean absolute pairwise distance within conferences."""
     total = 0.0
 
     for c in jnp.unique(labels, size=n_labels):
         idx = jnp.where(labels == c, size=max_size)[0]
-        total += (D[jnp.ix_(idx, idx)] ** 2).mean()
+        total += jnp.abs(D[jnp.ix_(idx, idx)]).mean()
 
-    return total
+    return total / n_labels
 
 
 def anneal(
@@ -70,7 +78,7 @@ def anneal(
                     continue
                 candidates = np.unique(labels)
                 sum_distances = np.apply_along_axis(
-                    lambda c: (D[np.where(labels == c)[0], a] ** 2).mean(),
+                    lambda c, a=a: (D[np.where(labels == c)[0], a] ** 2).mean(),
                     0,
                     candidates.reshape(1, -1),
                 ).reshape(-1)
@@ -164,9 +172,11 @@ def realign(
     best_labels = None
     best_score = np.inf
 
-    labels = clustering.algorithm.fit_predict(
-        D.max() - D if clustering.affinity_metric else D
-    )
+    with suppress_warnings():
+        labels = clustering.algorithm.fit_predict(
+            D.max() - D if clustering.affinity_metric else D
+        )
+
     score = np.inf
 
     stuck_rounds = 0
@@ -180,9 +190,10 @@ def realign(
     for restart in range(n_annealing_rounds):
         if stuck_rounds >= will_wait:
             print("Random restart")
-            labels = clustering.algorithm.fit_predict(
-                D.max() - D if clustering.affinity_metric else D
-            )
+            with suppress_warnings():
+                labels = clustering.algorithm.fit_predict(
+                    D.max() - D if clustering.affinity_metric else D
+                )
             will_wait = r + rng.negative_binomial(r, p)
             print(f"Will restart after {will_wait} failed rounds")
 
